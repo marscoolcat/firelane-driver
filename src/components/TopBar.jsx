@@ -1,0 +1,101 @@
+import { useEffect, useState } from "react";
+import { SearchIcon } from "./BottomPill.jsx";
+import VehicleIcon from "./VehicleIcon.jsx";
+
+/* 주행 화면 상단 바. 왼쪽부터 다음 안내, 음성 단추, 기준 차량과 목적지, 시간.
+   지금 상태(준비 중·실패)는 왼쪽 안내 문구로 알린다(2026-11-23 사용자 결정으로 상태 칸을 없앰).
+   관제실 연결(헤드셋) 단추는 연결된 기능이 없어 뺐다(2026-11-27 사용자 결정).
+   목적지 줄을 누르면 경로 변경 창이, 차량 칩을 누르면 차량 선택 창이 열린다.
+   기준 차량·목적지는 화면 가로 한가운데에 두고, 나머지를 그 왼쪽 묶음과 오른쪽 묶음으로 나눈다. */
+
+const TURN_ICON = {
+  left: "M30 44V26a8 8 0 0 0-8-8H12m0 0 8-8m-8 8 8 8",
+  right: "M14 44V26a8 8 0 0 1 8-8h10m0 0-8-8m8 8-8 8",
+  straight: "M22 44V10m0 0-10 10m10-10 10 10",
+};
+
+function TurnIcon({ kind }) {
+  if (kind === "arrive") {
+    return (
+      <svg viewBox="0 0 44 54" className="turn-icon" aria-hidden="true">
+        <circle cx="22" cy="27" r="19" fill="none" stroke="currentColor" strokeWidth="4" />
+        <text x="22" y="36" textAnchor="middle" fontSize="26" fontWeight="700" fill="currentColor">P</text>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 44 54" className="turn-icon" aria-hidden="true">
+      <path d={TURN_ICON[kind] || TURN_ICON.straight} fill="none" stroke="currentColor"
+        strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/* 목적지를 뜻하는 지도 핀. 면으로 채우고 가운데를 뚫는다. */
+const PinIcon = () => (
+  <svg viewBox="0 0 24 24" className="pin-icon" aria-hidden="true">
+    <path fill="currentColor" fillRule="evenodd"
+      d="M12 22.5S4.5 14.6 4.5 9.5a7.5 7.5 0 0 1 15 0c0 5.100-7.500 13-7.500 13zM12 6.500a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+  </svg>
+);
+
+const clock = date => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export default function TopBar({ guidance, destinationName, vehicleKind, vehicleNote, onSearch, onVehicle }) {
+  const now = useNow();
+  const { instruction, vehicleLabel, startedAt, etaText, etaNote } = guidance;
+
+  return (
+    <header className="topbar">
+      <div className="topbar-side">
+      <div className="topbar-instruction">
+        <TurnIcon kind={instruction.kind} />
+        <div className="instruction-text">
+          <p className="instruction-main">{instruction.text}</p>
+          <p className="instruction-sub" title={instruction.roadName}>{instruction.roadName || " "}</p>
+        </div>
+      </div>
+
+      <button type="button" className="round-button" disabled title="음성 안내는 아직 준비 중입니다" aria-label="음성 안내">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
+      </div>
+
+      <div className="trip-info">
+        <button type="button" className="trip-vehicle" title={vehicleNote || undefined}
+          onClick={onVehicle || undefined} disabled={!onVehicle} aria-label={`기준 차량 ${vehicleLabel} · 차량 선택`}>
+          <VehicleIcon kind={vehicleKind} />
+          <span>{vehicleLabel}</span>
+        </button>
+        <button type="button" className="trip-destination" onClick={onSearch || undefined} disabled={!onSearch}
+          aria-label="목적지 검색 · 경로 변경">
+          <PinIcon />
+          <strong>{destinationName || "—"}</strong>
+          <SearchIcon />
+        </button>
+      </div>
+
+      <div className="topbar-side topbar-side-end">
+      <div className="timebox">
+        <p className="timebox-now">현재 시간 <strong>{clock(now)}</strong></p>
+        <p className="timebox-sub">
+          <span>예상 도착 <strong title={etaText ? etaNote : "경로가 준비되면 표시합니다"}>{etaText || "—"}</strong></span>
+          <span>출발 {clock(startedAt)}</span>
+        </p>
+      </div>
+      </div>
+    </header>
+  );
+}
