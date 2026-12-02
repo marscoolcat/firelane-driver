@@ -48,9 +48,22 @@ src/
   data/              과속방지턱·어린이보호구역 위치
 ```
 
-## 실행하기
+## 바로 보기
 
-이 앱은 팀 GIS 서버가 켜져 있어야 지도가 나옵니다.
+설치 없이 주소만 열면 됩니다.
+
+- 운전자 화면: <https://marscoolcat.github.io/firelane-driver/>
+- 관제 화면(GIS): <https://marscoolcat.github.io/fire-lane/>
+
+같은 브라우저에서 두 주소를 각각 탭으로 열어 두면 관제 화면 지도에 이 차량의 위치가 보입니다.
+
+배포된 화면은 팀 저장소를 개인 계정으로 fork한 [marscoolcat/fire-lane](https://github.com/marscoolcat/fire-lane)의 GIS 배포에서 도로·건물 자료와 경로 계산 코드를 읽어 옵니다. `main`에 올리면 `.github/workflows/pages.yml`이 다시 빌드해 배포합니다.
+
+서버가 필요한 신고 연결(`?incident=`)은 배포된 화면에서 쓸 수 없습니다.
+
+## 내 컴퓨터에서 실행하기
+
+개발할 때는 내 컴퓨터의 GIS 서버가 켜져 있어야 지도가 나옵니다.
 
 **필요한 것**: Node.js 20.19 이상, 그리고 [fire-lane 저장소](https://github.com/woongtopia/fire-lane)와 그 실행 환경(uv)
 
@@ -75,12 +88,14 @@ src/
 
 | 이름 | 적는 곳 | 뜻 | 기본값 |
 |---|---|---|---|
-| `VITE_GIS_URL` | `.env` | GIS 자료를 읽어 올 주소 | `/gis` |
+| `VITE_GIS_URL` | `.env` | 개발 중 GIS 자료를 읽어 올 주소 | `/gis` |
+| `VITE_GIS_URL` | `.env.production` | 배포할 때 GIS 자료를 읽어 올 주소 | `https://marscoolcat.github.io/fire-lane` |
+| `BASE_PATH` | `.env.production` | 배포 주소에서 이 앱이 놓이는 경로 | `/firelane-driver/` |
 | `GIS_DEV_TARGET` | `.env.local` | 개발 중 `/gis` 요청을 넘겨줄 GIS 서버 | `http://127.0.0.1:8000` |
 | `API_DEV_TARGET` | `.env.local` | 신고 연결에 쓰는 API 서버 | `http://127.0.0.1:8010` |
 | `VITE_VWORLD_DOMAIN` | `.env.local` | 배경 지도(브이월드)에 등록한 주소가 다를 때 | 지금 화면 주소 |
 
-비밀 값(토큰·키)은 이 앱에 두지 않습니다. `.env`에는 주소 한 줄만 있습니다.
+비밀 값(토큰·키)은 이 앱에 두지 않습니다. `.env`와 `.env.production`에는 주소와 경로만 있습니다.
 
 ## 알아 둘 한계
 
@@ -89,7 +104,7 @@ src/
 - **회전 안내는 경로의 모양만 보고 만듭니다.** 차로는 알지 못합니다.
 - **전폭 자료가 없는 차량은 법정 최대 너비 2.5m로 가정합니다.** 실제 차량 폭이 아니며, 화면에 가정이라고 표시합니다.
 - **어린이보호구역은 구역 경계가 아니라 시설 위치 한 점만 압니다.** 그래서 "보호구역입니다"가 아니라 "보호구역 부근입니다"라고 알립니다.
-- **위치 공유는 같은 브라우저의 탭끼리만 됩니다.** 다른 기기의 관제 화면에 보이게 하려면 위치를 받아 줄 서버가 필요합니다.
+- **위치 공유는 같은 브라우저의, 주소 앞부분이 같은 탭끼리만 됩니다.** 다른 기기의 관제 화면에 보이게 하려면 위치를 받아 줄 서버가 필요합니다.
 - **안드로이드 앱 포장은 아직 하지 않았습니다.** 지금은 브라우저에서 실행하는 웹 화면입니다.
 
 ## 자료 출처

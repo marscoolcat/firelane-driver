@@ -8,12 +8,16 @@ import react from "@vitejs/plugin-react";
 
    신고 연결(공통 API)은 /api 주소로 요청한다. 팀 코드가 화면과 같은 주소의 /api/v1 을 부르기 때문이다.
    기본은 토큰을 대신 들고 있는 로컬 GIS 서버(8010, tools/serve.py --photo-api-token-file)다.
-   팀 서버 등 다른 곳에 붙이려면 .env.local 에 API_DEV_TARGET 을 적는다. 토큰은 이 앱에 두지 않는다. */
+   팀 서버 등 다른 곳에 붙이려면 .env.local 에 API_DEV_TARGET 을 적는다. 토큰은 이 앱에 두지 않는다.
+
+   배포(GitHub Pages)는 https://<계정>.github.io/firelane-driver/ 처럼 주소 뒤에 저장소 이름이 붙는다.
+   그 경로는 .env.production 의 BASE_PATH 에 적는다. 적지 않으면 "/" 다(개발 서버). */
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const target = env.GIS_DEV_TARGET || "http://127.0.0.1:8000";
   const apiTarget = env.API_DEV_TARGET || "http://127.0.0.1:8010";
   return {
+    base: env.BASE_PATH || "/",
     plugins: [react()],
     server: {
       port: 5173,
