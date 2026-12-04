@@ -18,7 +18,7 @@
 - **자동 경로 재계산** — 가는 길의 도로가 통행 불가로 바뀌면 지금 자리에서 목적지까지 다시 계산하고 알립니다.
 - **신고 연결** — 주소에 `?incident=<신고 ID>`를 붙여 열면 관제 화면의 신고에 연결해, 그 신고의 출발지·도착지·차량과 관제자 판단을 그대로 따릅니다.
 - **주의 알림** — 경로 위 과속방지턱 60m 앞, 어린이보호구역 시설 부근에서 화면과 음성으로 한 번 알립니다.
-- **차량 위치 공유** — 같은 브라우저에 열린 관제 화면(GIS) 탭에 이 차량의 위치를 1초마다 알립니다.
+- **차량 위치 공유** — 같은 브라우저에서 같은 출처(프로토콜·호스트·포트)로 열린 관제 화면(GIS) 탭에 이 차량의 위치를 1초마다 알립니다. 아래 공개 배포의 내비와 팀 GIS는 출처가 달라 공유되지 않습니다.
 
 ## 만든 방식
 
@@ -53,15 +53,15 @@ src/
 설치 없이 주소만 열면 됩니다.
 
 - 운전자 화면: <https://marscoolcat.github.io/firelane-driver/>
-- 관제 화면(GIS): <https://marscoolcat.github.io/fire-lane/>
+- 팀 관제 화면(GIS): <https://woongtopia.github.io/fire-lane/>
 
-같은 브라우저에서 두 주소를 각각 탭으로 열어 두면 관제 화면 지도에 이 차량의 위치가 보입니다.
+두 공개 주소는 출처가 달라 관제 화면에 내비 차량 위치를 공유하지 않습니다. 내비의 지도·경로 계산·시연 이동은 사용할 수 있습니다.
 
-배포된 화면은 팀 저장소를 개인 계정으로 fork한 [marscoolcat/fire-lane](https://github.com/marscoolcat/fire-lane)의 GIS 배포에서 도로·건물 자료와 경로 계산 코드를 읽어 옵니다. `main`에 올리면 `.github/workflows/pages.yml`이 다시 빌드해 배포합니다.
+배포된 화면은 팀 저장소 [woongtopia/fire-lane](https://github.com/woongtopia/fire-lane)의 공개 GIS 배포에서 도로·건물 자료와 경로 계산 코드를 읽어 옵니다. 개인 FireLane 사본은 필요하지 않지만 팀 GIS 배포는 유지되어야 합니다. `main`에 올리면 `.github/workflows/pages.yml`이 다시 빌드해 배포합니다.
 
 서버가 필요한 신고 연결(`?incident=`)은 배포된 화면에서 쓸 수 없습니다.
 
-관제 화면의 사진 AI 분석도 서버가 있어야 해서 배포된 주소에서는 볼 수 없습니다. 내 컴퓨터에서 실행해 찍은 화면은 [fire-lane README의 사진 AI 분석](https://github.com/marscoolcat/fire-lane#사진-ai-분석-내-컴퓨터에서-실행한-화면)에 있습니다.
+관제 화면의 사진 AI 분석도 서버가 있어야 해서 배포된 주소에서는 볼 수 없습니다. 서버 실행 방법은 [팀 FireLane의 웹 실행 안내](https://github.com/woongtopia/fire-lane/blob/main/web/README.md#로컬-사진-ai-실행)를 참고하세요.
 
 ## 내 컴퓨터에서 실행하기
 
@@ -91,7 +91,7 @@ src/
 | 이름 | 적는 곳 | 뜻 | 기본값 |
 |---|---|---|---|
 | `VITE_GIS_URL` | `.env` | 개발 중 GIS 자료를 읽어 올 주소 | `/gis` |
-| `VITE_GIS_URL` | `.env.production` | 배포할 때 GIS 자료를 읽어 올 주소 | `https://marscoolcat.github.io/fire-lane` |
+| `VITE_GIS_URL` | `.env.production` | 배포할 때 GIS 자료를 읽어 올 주소 | `https://woongtopia.github.io/fire-lane` |
 | `BASE_PATH` | `.env.production` | 배포 주소에서 이 앱이 놓이는 경로 | `/firelane-driver/` |
 | `GIS_DEV_TARGET` | `.env.local` | 개발 중 `/gis` 요청을 넘겨줄 GIS 서버 | `http://127.0.0.1:8000` |
 | `API_DEV_TARGET` | `.env.local` | 신고 연결에 쓰는 API 서버 | `http://127.0.0.1:8010` |
